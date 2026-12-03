@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import html2canvas from 'html2canvas';
+import { toPng } from 'html-to-image';
 import { Download, MessageCircle, X, Dumbbell, Zap } from 'lucide-react';
 import { memberQrValue } from '../utils/qr';
 import { GYM_NAME } from '../config';
@@ -13,12 +13,9 @@ function MemberCard({ member, onClose }) {
     if (!cardRef.current) return null;
     setGenerating(true);
     try {
-      const canvas = await html2canvas(cardRef.current, {
-        scale: 2,
-        backgroundColor: null,
-        useCORS: true,
-      });
-      return canvas.toDataURL('image/png');
+      // html-to-image rend via le navigateur (SVG foreignObject) :
+      // le PNG est identique à l'affichage, contrairement à html2canvas.
+      return await toPng(cardRef.current, { pixelRatio: 2, cacheBust: true });
     } finally {
       setGenerating(false);
     }
@@ -123,7 +120,7 @@ function MemberCard({ member, onClose }) {
                 </span>
               </div>
 
-              {/* Body: photo + info left, QR right (marges explicites — fiable dans html2canvas) */}
+              {/* Body: photo + info left, QR right */}
               <div className="flex items-center mt-3 flex-1">
                 <div className="w-[70px] h-[70px] rounded-xl overflow-hidden shrink-0 ring-2 ring-amber-400/60 bg-white/10 flex items-center justify-center mr-3">
                   {member.photo ? (
