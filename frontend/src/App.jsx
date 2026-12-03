@@ -12,6 +12,7 @@ import Attendance from './pages/Attendance';
 import Reports from './pages/Reports';
 import Users from './pages/Users';
 import MemberSpace from './pages/MemberSpace';
+import VerifyMember from './pages/VerifyMember';
 import NotFound from './pages/NotFound';
 
 function ProtectedRoute({ children, adminOnly, memberOnly, allowedRoles }) {
@@ -28,6 +29,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/verify/:token" element={<VerifyMember />} />
       <Route path="/member-space" element={<ProtectedRoute memberOnly><MemberSpace /></ProtectedRoute>} />
       <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route index element={<Dashboard />} />

@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import html2canvas from 'html2canvas';
-import { Download, Share2, MessageCircle, X } from 'lucide-react';
+import { Download, MessageCircle, X, Dumbbell, Zap } from 'lucide-react';
+import { memberQrValue } from '../utils/qr';
+import { GYM_NAME } from '../config';
 
 function MemberCard({ member, onClose }) {
   const cardRef = useRef(null);
@@ -84,75 +86,87 @@ function MemberCard({ member, onClose }) {
         </div>
 
         {/* Card Preview */}
-        <div className="p-5 flex justify-center bg-gray-50">
+        <div className="p-5 flex justify-center bg-gray-100">
           <div
             ref={cardRef}
-            className="relative w-[320px] h-[200px] rounded-2xl overflow-hidden shadow-xl"
+            className="relative w-[340px] h-[214px] rounded-2xl overflow-hidden shadow-2xl"
             style={{
-              background: 'linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #3d7ab5 100%)',
+              background: 'linear-gradient(120deg, #0b0e13 0%, #141b26 45%, #1a2230 75%, #221708 120%)',
             }}
           >
-            {/* Decorative circles */}
-            <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/10" />
-            <div className="absolute -bottom-8 -left-8 w-28 h-28 rounded-full bg-white/5" />
+            {/* Accent top bar */}
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400" />
 
-            {/* Top bar */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400" />
+            {/* Decorative glow + watermark */}
+            <div className="absolute -top-14 -right-14 w-40 h-40 rounded-full" style={{ background: 'radial-gradient(circle, rgba(249,115,22,0.22) 0%, rgba(249,115,22,0) 70%)' }} />
+            <div className="absolute -bottom-6 -left-6 w-32 h-32 rounded-full" style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.10) 0%, rgba(251,191,36,0) 70%)' }} />
+            <Dumbbell className="absolute -bottom-4 -right-3 w-28 h-28 text-white/[0.05] -rotate-12" strokeWidth={1.5} />
 
             {/* Content */}
-            <div className="relative z-10 p-4 h-full flex flex-col justify-between">
-              {/* Logo area */}
+            <div className="relative z-10 p-4 h-full flex flex-col">
+              {/* Header */}
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-sm">
-                    <span className="text-white font-bold text-xs">SS</span>
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg">
+                    <Dumbbell className="w-5 h-5 text-gray-950" />
                   </div>
                   <div>
-                    <p className="text-white font-bold text-sm leading-tight">SALLE DE SPORT</p>
-                    <p className="text-white/70 text-[10px] leading-tight">MEMBER ACCESS</p>
+                    <p className="text-white font-extrabold text-[13px] leading-tight tracking-widest">{GYM_NAME}</p>
+                    <p className="text-amber-400/90 text-[8px] font-semibold uppercase tracking-[0.3em] leading-tight mt-0.5">Member Card</p>
                   </div>
                 </div>
-                <span className="text-white/60 text-[10px] font-mono">{member.member_number}</span>
+                <span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+                  member.status === 'Actif' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'
+                }`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${member.status === 'Actif' ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                  {member.status}
+                </span>
               </div>
 
-              {/* Body: info left, QR right */}
-              <div className="flex items-center gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-3">
-                    <div className="w-20 h-20 rounded-xl border-2 border-white/40 overflow-hidden bg-white/10 backdrop-blur-sm flex items-center justify-center shrink-0">
-                      {member.photo ? (
-                        <img src={member.photo} alt="" className="w-full h-full object-cover" crossOrigin="anonymous" />
-                      ) : (
-                        <span className="text-white text-2xl font-bold">
-                          {(member.first_name?.[0] || '') + (member.last_name?.[0] || '')}
-                        </span>
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-white font-bold text-base leading-snug whitespace-nowrap">
-                        {member.first_name} {member.last_name}
-                      </p>
-                      <p className="text-white/70 text-xs mt-1 leading-normal whitespace-nowrap">{member.phone || '---'}</p>
-                      <div className="flex items-center gap-1.5 mt-1.5">
-                        <span className={`w-2 h-2 rounded-full ${member.status === 'Actif' ? 'bg-green-400' : 'bg-red-400'}`} />
-                        <span className="text-white/80 text-[10px] uppercase tracking-wider">{member.status}</span>
-                      </div>
-                    </div>
-                  </div>
+              {/* Body: photo + info left, QR right */}
+              <div className="flex items-center gap-3 mt-3 flex-1">
+                <div className="w-[74px] h-[74px] rounded-xl overflow-hidden shrink-0 ring-2 ring-amber-400/60 bg-white/10 flex items-center justify-center">
+                  {member.photo ? (
+                    <img src={member.photo} alt="" className="w-full h-full object-cover" crossOrigin="anonymous" />
+                  ) : (
+                    <span className="text-amber-300 text-2xl font-extrabold">
+                      {(member.first_name?.[0] || '') + (member.last_name?.[0] || '')}
+                    </span>
+                  )}
                 </div>
-                <div className="bg-white rounded-xl p-2 shadow-lg shrink-0">
+                <div className="flex-1 min-w-0">
+                  <p className="text-white font-bold text-[15px] leading-snug truncate">
+                    {member.first_name} {member.last_name}
+                  </p>
+                  <p className="text-amber-400 font-mono text-[10px] tracking-wider mt-0.5">{member.member_number}</p>
+                  <p className="text-white/50 text-[10px] mt-1 truncate">{member.phone || ''}</p>
+                  {member.plan_name && (
+                    <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded bg-white/10 text-amber-300 text-[9px] font-semibold uppercase tracking-wider">
+                      <Zap className="w-2.5 h-2.5" /> {member.plan_name}
+                    </span>
+                  )}
+                </div>
+                <div className="bg-white rounded-xl p-1.5 shadow-lg shrink-0 flex flex-col items-center">
                   <QRCodeSVG
-                    value={member.qr_code || member.member_number || ''}
-                    size={72}
+                    value={memberQrValue(member)}
+                    size={70}
                     bgColor="#ffffff"
-                    fgColor="#1e3a5f"
+                    fgColor="#111827"
                     level="M"
                   />
+                  <p className="text-[6.5px] text-gray-400 font-semibold tracking-[0.2em] mt-1">SCANNEZ À L'ENTRÉE</p>
                 </div>
               </div>
 
-              {/* Bottom accent line */}
-              <div className="h-0.5 w-full bg-gradient-to-r from-white/0 via-white/25 to-white/0" />
+              {/* Footer */}
+              <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between">
+                <p className="text-white/35 text-[8px] tracking-[0.25em] uppercase font-medium">Accès membres</p>
+                <div className="flex gap-1">
+                  <span className="w-6 h-1 rounded-full bg-amber-400" />
+                  <span className="w-3 h-1 rounded-full bg-orange-500" />
+                  <span className="w-1.5 h-1 rounded-full bg-white/30" />
+                </div>
+              </div>
             </div>
           </div>
         </div>

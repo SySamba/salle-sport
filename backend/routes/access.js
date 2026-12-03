@@ -4,6 +4,65 @@ const { authenticate } = require('../middleware/auth');
 const { validate, accessVerify } = require('../middleware/validators');
 
 const router = express.Router();
+
+// GET /api/access/card/:token — vérification publique depuis le QR de la carte
+// (scan avec l'appareil photo du téléphone, sans connexion).
+// Lecture seule : aucune écriture dans access_logs / attendance.
+router.get('/card/:token', async (req, res) => {
+  try {
+    const token = req.params.token || '';
+    if (!token || token.length > 255) {
+      return res.status(400).json({ message: 'QR Code invalide' });
+    }
+
+    const [rows] = await pool.query(
+      'SELECT id, member_number, first_name, last_name, photo, status FROM members WHERE qr_code = ? OR member_number = ?',
+      [token, token]
+    );
+    const member = rows[0] || null;
+
+    let allowed = false;
+    let reason = null;
+    let subscription = null;
+
+    if (!member) {
+      reason = 'QR Code invalide';
+    } else if (member.status !== 'Actif') {
+      reason = 'Adhérent désactivé';
+    } else {
+      const [subs] = await pool.query(
+        `SELECT p.name as plan_name, s.end_date FROM subscriptions s
+         JOIN plans p ON s.plan_id = p.id
+         WHERE s.member_id = ? AND s.status = "Actif" AND s.end_date >= CURDATE()
+         ORDER BY s.end_date DESC LIMIT 1`,
+        [member.id]
+      );
+      subscription = subs[0] || null;
+      if (!subscription) {
+        reason = 'Aucun abonnement actif';
+      } else {
+        allowed = true;
+      }
+    }
+
+    if (!allowed && member && !subscription) {
+      const [subs] = await pool.query(
+        `SELECT p.name as plan_name, s.end_date FROM subscriptions s
+         JOIN plans p ON s.plan_id = p.id
+         WHERE s.member_id = ? ORDER BY s.end_date DESC LIMIT 1`,
+        [member.id]
+      );
+      subscription = subs[0] || null;
+    }
+
+    if (member) delete member.id;
+    res.json({ allowed, reason, member, subscription });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
 router.use(authenticate);
 
 const MEMBER_SELECT = 'id, member_number, first_name, last_name, sex, phone, photo, status';

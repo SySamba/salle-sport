@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import api from '../api/axios';
 import { Html5Qrcode } from 'html5-qrcode';
 import { ScanLine, CheckCircle, XCircle, Camera, Phone, User, Calendar, RefreshCw, Upload } from 'lucide-react';
+import { extractQrToken } from '../utils/qr';
 
 function AccessControl() {
   const [accessStatus, setAccessStatus] = useState(null);
@@ -105,7 +106,7 @@ function AccessControl() {
     setAccessStatus(null);
 
     try {
-      const res = await api.post('/access/verify', { qr: qrData });
+      const res = await api.post('/access/verify', { qr: extractQrToken(qrData) });
       setAccessStatus({ ...res.data, time: new Date().toLocaleTimeString('fr-FR') });
     } catch (err) {
       setAccessStatus({ allowed: false, reason: err.response?.data?.message || 'QR Code invalide' });

@@ -4,6 +4,7 @@ import api from '../api/axios';
 import { QRCodeSVG } from 'qrcode.react';
 import { ArrowLeft, Printer, Plus, RefreshCw } from 'lucide-react';
 import { formatPrice } from '../utils/format';
+import { memberQrValue } from '../utils/qr';
 
 function MemberDetail() {
   const { id } = useParams();
@@ -96,7 +97,7 @@ function MemberDetail() {
             <div className="flex justify-between"><span className="text-gray-500">Inscrit le</span><span className="font-medium">{new Date(member.member.created_at).toLocaleDateString('fr-FR')}</span></div>
           </div>
           <div className="mt-6 flex justify-center">
-            <QRCodeSVG value={member.member.qr_code || member.member.member_number} size={128} />
+            <QRCodeSVG value={memberQrValue(member.member)} size={128} />
           </div>
         </div>
 
