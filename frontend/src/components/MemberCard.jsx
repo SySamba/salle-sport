@@ -146,10 +146,10 @@ function MemberCard({ member, onClose }) {
                     </span>
                   )}
                 </div>
-                <div className="bg-white rounded-xl p-1.5 shadow-lg shrink-0 flex flex-col items-center">
+                <div className="bg-white rounded-xl p-2 shadow-lg shrink-0 flex flex-col items-center">
                   <QRCodeSVG
                     value={memberQrValue(member)}
-                    size={70}
+                    size={80}
                     bgColor="#ffffff"
                     fgColor="#111827"
                     level="M"
