@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import api from '../api/axios';
 import { Dumbbell, CheckCircle2, XCircle, ScanLine } from 'lucide-react';
 import { GYM_NAME } from '../config';
+
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 function VerifyMember() {
   const { token } = useParams();
@@ -14,12 +15,15 @@ function VerifyMember() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await api.get(`/access/card/${encodeURIComponent(token)}`);
+        // fetch direct : page publique, sans intercepteur axios (pas de redirection /login)
+        const res = await fetch(`${API_BASE}/access/card/${encodeURIComponent(token)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || 'QR Code invalide');
         if (!cancelled) {
-          setResult({ ...res.data, time: new Date().toLocaleString('fr-FR') });
+          setResult({ ...data, time: new Date().toLocaleString('fr-FR') });
         }
       } catch (err) {
-        if (!cancelled) setError(err.response?.data?.message || 'QR Code invalide');
+        if (!cancelled) setError(err.message || 'QR Code invalide');
       } finally {
         if (!cancelled) setLoading(false);
       }

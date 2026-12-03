@@ -45,23 +45,29 @@ function AccessControl() {
 
   const startScanner = async () => {
     if (isScanning || scannerRef.current) return;
+    const onScan = (decodedText) => {
+      if (decodedText === lastScanRef.current) return;
+      lastScanRef.current = decodedText;
+      handleScan(decodedText);
+    };
     try {
       const scanner = new Html5Qrcode('qr-reader');
       scannerRef.current = scanner;
-      await scanner.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: 250 },
-        (decodedText) => {
-          if (decodedText === lastScanRef.current) return;
-          lastScanRef.current = decodedText;
-          handleScan(decodedText);
-        },
-        () => {}
-      );
+      const config = { fps: 10, qrbox: 250 };
+      try {
+        await scanner.start({ facingMode: 'environment' }, config, onScan, () => {});
+      } catch (e) {
+        // Fallback : caméra frontale si la caméra arrière n'est pas disponible
+        await scanner.start({ facingMode: 'user' }, config, onScan, () => {});
+      }
       setIsScanning(true);
     } catch (err) {
       console.error(err);
-      setAccessStatus({ allowed: false, reason: 'Caméra inaccessible. Vérifiez les permissions.' });
+      const msg = err?.message || String(err);
+      setAccessStatus({
+        allowed: false,
+        reason: `Caméra inaccessible : ${msg}. Vérifiez que le site est en HTTPS et que la permission caméra est accordée.`,
+      });
       scannerRef.current = null;
     }
   };
