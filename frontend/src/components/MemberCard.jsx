@@ -106,26 +106,26 @@ function MemberCard({ member, onClose }) {
             <div className="relative z-10 p-4 h-full flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg">
+                <div className="flex items-center">
+                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg mr-2.5">
                     <Dumbbell className="w-5 h-5 text-gray-950" />
                   </div>
                   <div>
                     <p className="text-white font-extrabold text-[13px] leading-tight tracking-widest">{GYM_NAME}</p>
-                    <p className="text-amber-400/90 text-[8px] font-semibold uppercase tracking-[0.3em] leading-tight mt-0.5">Member Card</p>
+                    <p className="text-amber-400/90 text-[8px] font-semibold uppercase tracking-[0.3em] leading-tight mt-1">Member Card</p>
                   </div>
                 </div>
-                <span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+                <span className={`flex items-center px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider ${
                   member.status === 'Actif' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'
                 }`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${member.status === 'Actif' ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${member.status === 'Actif' ? 'bg-emerald-400' : 'bg-red-400'}`} />
                   {member.status}
                 </span>
               </div>
 
-              {/* Body: photo + info left, QR right */}
-              <div className="flex items-center gap-3 mt-3 flex-1">
-                <div className="w-[74px] h-[74px] rounded-xl overflow-hidden shrink-0 ring-2 ring-amber-400/60 bg-white/10 flex items-center justify-center">
+              {/* Body: photo + info left, QR right (marges explicites — fiable dans html2canvas) */}
+              <div className="flex items-center mt-3 flex-1">
+                <div className="w-[70px] h-[70px] rounded-xl overflow-hidden shrink-0 ring-2 ring-amber-400/60 bg-white/10 flex items-center justify-center mr-3">
                   {member.photo ? (
                     <img src={member.photo} alt="" className="w-full h-full object-cover" crossOrigin="anonymous" />
                   ) : (
@@ -134,15 +134,15 @@ function MemberCard({ member, onClose }) {
                     </span>
                   )}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-white font-bold text-[15px] leading-snug truncate">
+                <div className="flex-1 min-w-0 mr-2">
+                  <p className="text-white font-bold text-[15px] leading-tight truncate mb-1.5">
                     {member.first_name} {member.last_name}
                   </p>
-                  <p className="text-amber-400 font-mono text-[10px] tracking-wider mt-0.5">{member.member_number}</p>
-                  <p className="text-white/50 text-[10px] mt-1 truncate">{member.phone || ''}</p>
+                  <p className="text-amber-400 font-mono text-[10px] tracking-wider mb-1.5">{member.member_number}</p>
+                  <p className="text-white/50 text-[10px] truncate">{member.phone || ''}</p>
                   {member.plan_name && (
-                    <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded bg-white/10 text-amber-300 text-[9px] font-semibold uppercase tracking-wider">
-                      <Zap className="w-2.5 h-2.5" /> {member.plan_name}
+                    <span className="inline-flex items-center mt-2 px-2 py-0.5 rounded bg-white/10 text-amber-300 text-[9px] font-semibold uppercase tracking-wider">
+                      <Zap className="w-2.5 h-2.5 mr-1" /> {member.plan_name}
                     </span>
                   )}
                 </div>
@@ -154,16 +154,16 @@ function MemberCard({ member, onClose }) {
                     fgColor="#111827"
                     level="M"
                   />
-                  <p className="text-[6.5px] text-gray-400 font-semibold tracking-[0.2em] mt-1">SCANNEZ À L'ENTRÉE</p>
+                  <p className="text-[6px] text-gray-400 font-semibold tracking-[0.15em] mt-1">SCANNEZ À L'ENTRÉE</p>
                 </div>
               </div>
 
               {/* Footer */}
               <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between">
                 <p className="text-white/35 text-[8px] tracking-[0.25em] uppercase font-medium">Accès membres</p>
-                <div className="flex gap-1">
-                  <span className="w-6 h-1 rounded-full bg-amber-400" />
-                  <span className="w-3 h-1 rounded-full bg-orange-500" />
+                <div className="flex">
+                  <span className="w-6 h-1 rounded-full bg-amber-400 mr-1" />
+                  <span className="w-3 h-1 rounded-full bg-orange-500 mr-1" />
                   <span className="w-1.5 h-1 rounded-full bg-white/30" />
                 </div>
               </div>
