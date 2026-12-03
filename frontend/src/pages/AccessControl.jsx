@@ -287,9 +287,13 @@ function AccessControl() {
               <Camera className="w-5 h-5 text-primary-600" />
               <h3 className="text-lg font-semibold">Scanner QR Code</h3>
             </div>
-            <div className="relative w-full min-h-[200px] bg-gray-100 rounded-lg flex items-center justify-center mb-4 overflow-hidden">
-              <div id="qr-reader" className="absolute inset-0 z-10"></div>
-              {!isScanning && <ScanLine className="w-12 h-12 text-gray-300 z-0" />}
+            <div className="relative w-full h-[280px] bg-gray-900 rounded-lg mb-4 overflow-hidden">
+              <div id="qr-reader" className="w-full h-full"></div>
+              {!isScanning && (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <ScanLine className="w-12 h-12 text-gray-500" />
+                </div>
+              )}
             </div>
             <div className="flex flex-wrap gap-2">
               {!isScanning ? (

@@ -41,6 +41,22 @@
   }
 }
 
+/* Scanner QR (html5-qrcode) : la vidéo injectée doit remplir le conteneur */
+#qr-reader {
+  position: relative;
+}
+#qr-reader video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+#qr-reader__scan_region {
+  height: 100%;
+}
+#qr-reader img {
+  display: none;
+}
+
 @media print {
   .no-print { display: none !important; }
   .print-only { display: block !important; }
