@@ -64,9 +64,12 @@ function AccessControl() {
     } catch (err) {
       console.error(err);
       const msg = err?.message || String(err);
+      const isDenied = /NotAllowedError|denied permission|not allowed/i.test(msg);
       setAccessStatus({
         allowed: false,
-        reason: `Caméra inaccessible : ${msg}. Vérifiez que le site est en HTTPS et que la permission caméra est accordée.`,
+        reason: isDenied
+          ? 'Permission caméra refusée. Sur iPhone : touchez l\u2019icône à gauche de la barre d\u2019adresse > Réglages du site web > Caméra > Autoriser, puis rechargez la page.'
+          : `Caméra inaccessible : ${msg}. Vérifiez que le site est en HTTPS et que la permission caméra est accordée.`,
       });
       scannerRef.current = null;
     }
