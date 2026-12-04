@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import api from '../api/axios';
-import { Html5Qrcode } from 'html5-qrcode';
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { ScanLine, CheckCircle, XCircle, Camera, Phone, User, Calendar, RefreshCw, Upload } from 'lucide-react';
 import { extractQrToken } from '../utils/qr';
 
@@ -51,9 +51,20 @@ function AccessControl() {
       handleScan(decodedText);
     };
     try {
-      const scanner = new Html5Qrcode('qr-reader');
+      const scanner = new Html5Qrcode('qr-reader', {
+        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+        useBarCodeDetectorIfSupported: true,
+        verbose: false,
+      });
       scannerRef.current = scanner;
-      const config = { fps: 10, qrbox: 250 };
+      const config = {
+        fps: 10,
+        // Zone de scan = 70% du viseur (fonction = adaptée à l'écran)
+        qrbox: (w, h) => {
+          const edge = Math.floor(Math.min(w, h) * 0.7);
+          return { width: edge, height: edge };
+        },
+      };
       try {
         await scanner.start({ facingMode: 'environment' }, config, onScan, () => {});
       } catch (e) {
