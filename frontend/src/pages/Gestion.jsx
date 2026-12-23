@@ -2,12 +2,15 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { Search, Plus, Eye, Power, PowerOff, RefreshCw, Printer, CreditCard, Edit, Trash2, Contact } from 'lucide-react';
-import { formatPrice } from '../utils/format';
+import { formatPrice, formatReceipt } from '../utils/format';
 import MemberCard from '../components/MemberCard';
+import { useAuth } from '../context/AuthContext';
 
 function Gestion() {
   const [activeTab, setActiveTab] = useState('members');
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
 
   // Members
   const [members, setMembers] = useState([]);
@@ -144,14 +147,15 @@ function Gestion() {
   const handlePrint = (payment) => {
     const win = window.open('', '_blank');
     win.document.write(`
-      <html><head><title>Reçu ${payment.id}</title></head>
+      <html><head><title>Reçu ${formatReceipt(payment.id)}</title></head>
       <body style="font-family:sans-serif;max-width:400px;margin:40px auto;text-align:center">
         <h2>REÇU DE PAIEMENT</h2><hr>
-        <p><strong>N°:</strong> ${payment.id}</p>
+        <p><strong>N°:</strong> ${formatReceipt(payment.id)}</p>
         <p><strong>Adhérent:</strong> ${payment.first_name} ${payment.last_name}</p>
-        <p><strong>Montant:</strong> ${payment.amount} FCFA</p>
+        <p><strong>Montant:</strong> ${formatPrice(payment.amount)} FCFA</p>
         <p><strong>Date:</strong> ${payment.payment_date}</p>
         <p><strong>Méthode:</strong> ${payment.payment_method}</p>
+        <p><strong>Encaissé par:</strong> ${payment.recorded_by_name || '-'}</p>
         <hr><p style="margin-top:40px;font-size:12px;color:#666">Merci pour votre confiance</p>
       </body></html>
     `);
@@ -343,7 +347,7 @@ function Gestion() {
                           <div className="flex items-center gap-2">
                             <button onClick={() => navigate(`/members/${m.id}`)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg" title="Voir"><Eye className="w-4 h-4" /></button>
                             <button onClick={() => startEditMember(m)} className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg" title="Modifier"><Edit className="w-4 h-4" /></button>
-                            <button onClick={() => handleDeleteMember(m.id)} className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg" title="Supprimer"><Trash2 className="w-4 h-4" /></button>
+                            {isAdmin && <button onClick={() => handleDeleteMember(m.id)} className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg" title="Supprimer"><Trash2 className="w-4 h-4" /></button>}
                             <button onClick={() => setCardMember(m)} className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg" title="Carte membre"><Contact className="w-4 h-4" /></button>
                             <button onClick={() => { setSubscribingMemberId(m.id); setInlineSubForm({ plan_id: '', start_date: new Date().toISOString().split('T')[0] }); }} className="p-1.5 text-green-600 hover:bg-green-50 rounded-lg" title="S'abonner"><CreditCard className="w-4 h-4" /></button>
                             <button onClick={() => toggleStatus(m.id, m.status)} className={`p-1.5 rounded-lg ${m.status === 'Actif' ? 'text-red-600 hover:bg-red-50' : 'text-green-600 hover:bg-green-50'}`} title={m.status === 'Actif' ? 'Désactiver' : 'Réactiver'}>{m.status === 'Actif' ? <PowerOff className="w-4 h-4" /> : <Power className="w-4 h-4" />}</button>
@@ -462,21 +466,22 @@ function Gestion() {
 
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden overflow-x-auto">
             <table className="w-full min-w-[640px]">
-              <thead className="bg-gray-50"><tr><th className="table-th">N°</th><th className="table-th">Adhérent</th><th className="table-th">Montant</th><th className="table-th">Date</th><th className="table-th">Méthode</th><th className="table-th">Actions</th></tr></thead>
+              <thead className="bg-gray-50"><tr><th className="table-th">Reçu</th><th className="table-th">Adhérent</th><th className="table-th">Montant</th><th className="table-th">Date</th><th className="table-th">Méthode</th><th className="table-th">Encaissé par</th><th className="table-th">Actions</th></tr></thead>
               <tbody>
                 {payments.filter(p => !paySearch || p.first_name?.toLowerCase().includes(paySearch.toLowerCase()) || p.last_name?.toLowerCase().includes(paySearch.toLowerCase())).map(p => (
                   <tr key={p.id} className="hover:bg-gray-50">
-                    <td className="table-td font-mono text-xs">#{p.id}</td>
+                    <td className="table-td font-mono text-xs">{formatReceipt(p.id)}</td>
                     <td className="table-td font-medium">{p.first_name} {p.last_name}</td>
                     <td className="table-td font-bold text-green-600">{formatPrice(p.amount)} FCFA</td>
                     <td className="table-td">{p.payment_date}</td>
                     <td className="table-td"><span className="text-xs bg-gray-100 px-2 py-1 rounded">{p.payment_method}</span></td>
+                    <td className="table-td text-sm">{p.recorded_by_name || <span className="text-gray-400">-</span>}</td>
                     <td className="table-td">
                       <button onClick={() => handlePrint(p)} className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg" title="Imprimer le reçu"><Printer className="w-4 h-4" /></button>
                     </td>
                   </tr>
                 ))}
-                {payments.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">Aucun paiement trouvé</td></tr>}
+                {payments.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500">Aucun paiement trouvé</td></tr>}
               </tbody>
             </table>
           </div>

@@ -26,6 +26,11 @@ const migrations = [
     name: 'members.qr_code → UUID',
     sql: 'UPDATE members SET qr_code = UUID() WHERE qr_code = member_number',
   },
+  // Traçabilité : quel agent a fait quoi (contrôle propriétaire).
+  { name: 'payments.recorded_by', sql: 'ALTER TABLE payments ADD COLUMN recorded_by INT NULL' },
+  { name: 'subscriptions.created_by', sql: 'ALTER TABLE subscriptions ADD COLUMN created_by INT NULL' },
+  { name: 'members.created_by', sql: 'ALTER TABLE members ADD COLUMN created_by INT NULL' },
+  { name: 'access_logs.checked_by', sql: 'ALTER TABLE access_logs ADD COLUMN checked_by INT NULL' },
 ];
 
 async function migrate() {

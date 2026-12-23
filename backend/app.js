@@ -70,6 +70,7 @@ app.use('/api/payments', require('./routes/payments'));
 app.use('/api/attendance', require('./routes/attendance'));
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/users', require('./routes/users'));
+app.use('/api/audit', require('./routes/audit'));
 
 const frontendDist = process.env.FRONTEND_DIST || path.join(__dirname, '../frontend/dist');
 if (fs.existsSync(frontendDist)) {

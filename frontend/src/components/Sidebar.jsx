@@ -10,6 +10,7 @@ import {
   Settings,
   LogOut,
   Dumbbell,
+  ShieldCheck,
   X
 } from 'lucide-react';
 
@@ -80,6 +81,12 @@ function Sidebar({ open, onClose }) {
             <NavLink to="/plans" onClick={onClose} className={linkClass}>
               <Settings className="w-5 h-5" />
               Formules & Tarifs
+            </NavLink>
+          )}
+          {isAdmin && (
+            <NavLink to="/journal" onClick={onClose} className={linkClass}>
+              <ShieldCheck className="w-5 h-5" />
+              Contrôle propriétaire
             </NavLink>
           )}
           {isAdmin && (

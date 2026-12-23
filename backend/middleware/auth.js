@@ -25,4 +25,7 @@ const authorize = (roles) => {
   };
 };
 
-module.exports = { authenticate, authorize };
+// Personnel de la salle (exclut les adhérents connectés à leur espace membre)
+const STAFF = ['admin', 'responsable', 'reception'];
+
+module.exports = { authenticate, authorize, STAFF };

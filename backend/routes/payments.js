@@ -1,15 +1,20 @@
 const express = require('express');
 const pool = require('../config/database');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, authorize, STAFF } = require('../middleware/auth');
 const { validate, paymentCreate } = require('../middleware/validators');
 
 const router = express.Router();
-router.use(authenticate);
+router.use(authenticate, authorize(STAFF));
+
+const PAYMENT_SELECT = `SELECT p.*, m.first_name, m.last_name, m.member_number, u.full_name AS recorded_by_name
+  FROM payments p
+  JOIN members m ON p.member_id = m.id
+  LEFT JOIN users u ON p.recorded_by = u.id`;
 
 router.get('/', async (req, res) => {
   try {
     const { member_id, start_date, end_date } = req.query;
-    let sql = 'SELECT p.*, m.first_name, m.last_name, m.member_number FROM payments p JOIN members m ON p.member_id = m.id WHERE 1=1';
+    let sql = `${PAYMENT_SELECT} WHERE 1=1`;
     const params = [];
 
     if (member_id) {
@@ -33,14 +38,11 @@ router.post('/', paymentCreate, validate, async (req, res) => {
   try {
     const { member_id, subscription_id, amount, payment_date, payment_method, notes } = req.body;
     const [result] = await pool.query(
-      'INSERT INTO payments (member_id, subscription_id, amount, payment_date, payment_method, notes) VALUES (?, ?, ?, ?, ?, ?)',
-      [member_id, subscription_id || null, amount, payment_date || new Date().toISOString().split('T')[0], payment_method || 'Espèces', notes]
+      'INSERT INTO payments (member_id, subscription_id, amount, payment_date, payment_method, notes, recorded_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [member_id, subscription_id || null, amount, payment_date || new Date().toISOString().split('T')[0], payment_method || 'Espèces', notes, req.user.id]
     );
 
-    const [rows] = await pool.query(
-      'SELECT p.*, m.first_name, m.last_name, m.member_number FROM payments p JOIN members m ON p.member_id = m.id WHERE p.id = ?',
-      [result.insertId]
-    );
+    const [rows] = await pool.query(`${PAYMENT_SELECT} WHERE p.id = ?`, [result.insertId]);
     res.status(201).json(rows[0]);
   } catch (err) {
     console.error(err);

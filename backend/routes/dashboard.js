@@ -1,9 +1,9 @@
 const express = require('express');
 const pool = require('../config/database');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, authorize, STAFF } = require('../middleware/auth');
 
 const router = express.Router();
-router.use(authenticate);
+router.use(authenticate, authorize(STAFF));
 
 router.get('/stats', async (req, res) => {
   try {

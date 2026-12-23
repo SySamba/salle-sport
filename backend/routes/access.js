@@ -1,6 +1,6 @@
 const express = require('express');
 const pool = require('../config/database');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, authorize, STAFF } = require('../middleware/auth');
 const { validate, accessVerify } = require('../middleware/validators');
 
 const router = express.Router();
@@ -63,7 +63,7 @@ router.get('/card/:token', async (req, res) => {
   }
 });
 
-router.use(authenticate);
+router.use(authenticate, authorize(STAFF));
 
 const MEMBER_SELECT = 'id, member_number, first_name, last_name, sex, phone, photo, status';
 
@@ -131,8 +131,8 @@ router.post('/verify', accessVerify, validate, async (req, res) => {
     await conn.beginTransaction();
     try {
       await conn.query(
-        'INSERT INTO access_logs (member_id, status, reason, entry_date, entry_time) VALUES (?, ?, ?, CURDATE(), CURTIME())',
-        [member ? member.id : null, allowed ? 'Autorisé' : 'Refusé', reason]
+        'INSERT INTO access_logs (member_id, status, reason, entry_date, entry_time, checked_by) VALUES (?, ?, ?, CURDATE(), CURTIME(), ?)',
+        [member ? member.id : null, allowed ? 'Autorisé' : 'Refusé', reason, req.user.id]
       );
 
       if (allowed) {

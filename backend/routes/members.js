@@ -2,11 +2,19 @@ const express = require('express');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const pool = require('../config/database');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, authorize, STAFF } = require('../middleware/auth');
 const { validate, idParam, memberCreate, memberUpdate } = require('../middleware/validators');
 
 const router = express.Router();
 router.use(authenticate);
+
+const staffOnly = authorize(STAFF);
+// Un adhérent connecté ne peut consulter que sa propre fiche.
+const selfOrStaff = (req, res, next) => {
+  if (STAFF.includes(req.user?.role)) return next();
+  if (req.user?.role === 'member' && String(req.user.id) === String(req.params.id)) return next();
+  return res.status(403).json({ message: 'Accès refusé' });
+};
 
 async function deactivateExpiredMembers() {
   try {
@@ -22,7 +30,7 @@ async function deactivateExpiredMembers() {
 }
 
 // GET all members with search
-router.get('/', async (req, res) => {
+router.get('/', staffOnly, async (req, res) => {
   try {
     await deactivateExpiredMembers();
     const { search, status } = req.query;
@@ -61,7 +69,7 @@ router.get('/', async (req, res) => {
 });
 
 // GET lightweight member search (autocomplete) — champs minimaux, pas de photo
-router.get('/search', async (req, res) => {
+router.get('/search', staffOnly, async (req, res) => {
   try {
     const q = (req.query.q || '').trim();
     if (q.length < 2) return res.json([]);
@@ -81,7 +89,7 @@ router.get('/search', async (req, res) => {
 });
 
 // GET member by id
-router.get('/:id', idParam, validate, async (req, res) => {
+router.get('/:id', idParam, validate, selfOrStaff, async (req, res) => {
   try {
     const [memberRows] = await pool.query('SELECT * FROM members WHERE id = ?', [req.params.id]);
     if (memberRows.length === 0) return res.status(404).json({ message: 'Adhérent non trouvé' });
@@ -91,7 +99,10 @@ router.get('/:id', idParam, validate, async (req, res) => {
       'SELECT s.*, p.name as plan_name, p.price FROM subscriptions s JOIN plans p ON s.plan_id = p.id WHERE s.member_id = ? ORDER BY s.created_at DESC',
       [req.params.id]
     );
-    const [paymentRows] = await pool.query('SELECT * FROM payments WHERE member_id = ? ORDER BY payment_date DESC', [req.params.id]);
+    const [paymentRows] = await pool.query(
+      'SELECT p.*, u.full_name AS recorded_by_name FROM payments p LEFT JOIN users u ON p.recorded_by = u.id WHERE p.member_id = ? ORDER BY p.payment_date DESC',
+      [req.params.id]
+    );
     const [attendanceRows] = await pool.query('SELECT * FROM attendance WHERE member_id = ? ORDER BY entry_date DESC, entry_time DESC LIMIT 30', [req.params.id]);
 
     res.json({ member, subscriptions: subRows, payments: paymentRows, attendance: attendanceRows });
@@ -101,7 +112,7 @@ router.get('/:id', idParam, validate, async (req, res) => {
 });
 
 // POST create member
-router.post('/', memberCreate, validate, async (req, res) => {
+router.post('/', staffOnly, memberCreate, validate, async (req, res) => {
   try {
     const { full_name, sex, phone, photo } = req.body;
  const normalizedPhone = (phone || '').replace(/\s/g, '');
@@ -134,8 +145,8 @@ router.post('/', memberCreate, validate, async (req, res) => {
     const hashedPassword = await bcrypt.hash(tempPassword, 10);
 
     const [result] = await pool.query(
-      'INSERT INTO members (member_number, first_name, last_name, sex, phone, photo, qr_code, password, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [member_number, first_name, last_name, sex, phone, photo || null, qr_code, hashedPassword, 'Inactif']
+      'INSERT INTO members (member_number, first_name, last_name, sex, phone, photo, qr_code, password, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [member_number, first_name, last_name, sex, phone, photo || null, qr_code, hashedPassword, 'Inactif', req.user.id]
     );
 
     const [rows] = await pool.query('SELECT * FROM members WHERE id = ?', [result.insertId]);
@@ -147,7 +158,7 @@ router.post('/', memberCreate, validate, async (req, res) => {
 });
 
 // PUT update member
-router.put('/:id', idParam, memberUpdate, validate, async (req, res) => {
+router.put('/:id', staffOnly, idParam, memberUpdate, validate, async (req, res) => {
   try {
     const { full_name, sex, phone, photo, status } = req.body;
     const [existingRows] = await pool.query('SELECT * FROM members WHERE id = ?', [req.params.id]);
@@ -195,7 +206,7 @@ router.put('/:id', idParam, memberUpdate, validate, async (req, res) => {
 });
 
 // DELETE member
-router.delete('/:id', idParam, validate, async (req, res) => {
+router.delete('/:id', authorize(['admin']), idParam, validate, async (req, res) => {
   try {
     await pool.query('DELETE FROM members WHERE id = ?', [req.params.id]);
     res.json({ message: 'Adhérent supprimé' });
@@ -206,7 +217,7 @@ router.delete('/:id', idParam, validate, async (req, res) => {
 });
 
 // GET check member by QR
-router.get('/qr/:qr', async (req, res) => {
+router.get('/qr/:qr', staffOnly, async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM members WHERE qr_code = ? OR member_number = ?', [req.params.qr, req.params.qr]);
     if (rows.length === 0) return res.status(404).json({ message: 'QR Code invalide' });

@@ -1,10 +1,10 @@
 const express = require('express');
 const pool = require('../config/database');
-const { authenticate, authorize } = require('../middleware/auth');
+const { authenticate, authorize, STAFF } = require('../middleware/auth');
 const { validate, idParam, subscriptionCreate } = require('../middleware/validators');
 
 const router = express.Router();
-router.use(authenticate);
+router.use(authenticate, authorize(STAFF));
 
 function addDays(date, days) {
   const result = new Date(date);
@@ -44,14 +44,14 @@ router.post('/', subscriptionCreate, validate, async (req, res) => {
     const end_date = addDays(start_date, planRows[0].duration_days);
 
     const [result] = await pool.query(
-      'INSERT INTO subscriptions (member_id, plan_id, start_date, end_date) VALUES (?, ?, ?, ?)',
-      [member_id, plan_id, start_date, end_date]
+      'INSERT INTO subscriptions (member_id, plan_id, start_date, end_date, created_by) VALUES (?, ?, ?, ?, ?)',
+      [member_id, plan_id, start_date, end_date, req.user.id]
     );
 
     // Auto-create payment for this subscription
     await pool.query(
-      'INSERT INTO payments (member_id, subscription_id, amount, payment_date, payment_method) VALUES (?, ?, ?, ?, ?)',
-      [member_id, result.insertId, planRows[0].price, start_date, 'Espèces']
+      'INSERT INTO payments (member_id, subscription_id, amount, payment_date, payment_method, recorded_by) VALUES (?, ?, ?, ?, ?, ?)',
+      [member_id, result.insertId, planRows[0].price, start_date, 'Espèces', req.user.id]
     );
 
     // Activate member
@@ -74,13 +74,21 @@ router.put('/:id/renew', idParam, validate, async (req, res) => {
     if (subRows.length === 0) return res.status(404).json({ message: 'Abonnement non trouvé' });
 
     const sub = subRows[0];
-    const [planRows] = await pool.query('SELECT duration_days FROM plans WHERE id = ?', [sub.plan_id]);
-    const start_date = sub.end_date > new Date().toISOString().split('T')[0] ? sub.end_date : new Date().toISOString().split('T')[0];
+    const [planRows] = await pool.query('SELECT duration_days, price FROM plans WHERE id = ?', [sub.plan_id]);
+    const today = new Date().toISOString().split('T')[0];
+    const start_date = sub.end_date > today ? sub.end_date : today;
     const end_date = addDays(start_date, planRows[0].duration_days);
 
     await pool.query(
       'UPDATE subscriptions SET start_date = ?, end_date = ?, status = "Actif" WHERE id = ?',
       [start_date, end_date, req.params.id]
+    );
+
+    // Un renouvellement = un encaissement : sans cela, un agent pourrait
+    // prolonger un abonnement sans que l'argent n'apparaisse en caisse.
+    await pool.query(
+      'INSERT INTO payments (member_id, subscription_id, amount, payment_date, payment_method, notes, recorded_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [sub.member_id, sub.id, planRows[0].price, today, 'Espèces', 'Renouvellement', req.user.id]
     );
 
     // Activate member

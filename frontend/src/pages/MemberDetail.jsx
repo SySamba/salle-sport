@@ -171,7 +171,7 @@ function MemberDetail() {
                 <div key={pay.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <div>
                     <p className="font-medium text-sm">{formatPrice(pay.amount)} FCFA</p>
-                    <p className="text-xs text-gray-500">{pay.payment_date} · {pay.payment_method}</p>
+                    <p className="text-xs text-gray-500">{pay.payment_date} · {pay.payment_method}{pay.recorded_by_name && ` · par ${pay.recorded_by_name}`}</p>
                   </div>
                   {pay.notes && <span className="text-xs text-gray-400">{pay.notes}</span>}
                 </div>

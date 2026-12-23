@@ -13,6 +13,7 @@ import Reports from './pages/Reports';
 import Users from './pages/Users';
 import MemberSpace from './pages/MemberSpace';
 import VerifyMember from './pages/VerifyMember';
+import Journal from './pages/Journal';
 import NotFound from './pages/NotFound';
 
 function ProtectedRoute({ children, adminOnly, memberOnly, allowedRoles }) {
@@ -40,6 +41,7 @@ function AppRoutes() {
         <Route path="attendance" element={<ProtectedRoute allowedRoles={['admin', 'responsable', 'reception']}><Attendance /></ProtectedRoute>} />
         <Route path="reports" element={<ProtectedRoute allowedRoles={['admin', 'responsable']}><Reports /></ProtectedRoute>} />
         <Route path="users" element={<ProtectedRoute adminOnly><Users /></ProtectedRoute>} />
+        <Route path="journal" element={<ProtectedRoute adminOnly><Journal /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>

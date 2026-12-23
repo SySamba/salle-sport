@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS members (
     qr_code VARCHAR(255),
     password VARCHAR(255),
     status ENUM('Actif', 'Inactif') DEFAULT 'Inactif',
+    created_by INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -49,6 +50,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
     status ENUM('Actif', 'Expire', 'Annule') DEFAULT 'Actif',
+    created_by INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE CASCADE,
     FOREIGN KEY (plan_id) REFERENCES plans(id) ON DELETE CASCADE
@@ -63,6 +65,7 @@ CREATE TABLE IF NOT EXISTS payments (
     payment_date DATE NOT NULL,
     payment_method ENUM('Espèces', 'Carte', 'Virement', 'Mobile') DEFAULT 'Espèces',
     notes TEXT,
+    recorded_by INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE CASCADE,
     FOREIGN KEY (subscription_id) REFERENCES subscriptions(id) ON DELETE SET NULL
@@ -86,6 +89,7 @@ CREATE TABLE IF NOT EXISTS access_logs (
     reason VARCHAR(100),
     entry_date DATE NOT NULL,
     entry_time TIME NOT NULL,
+    checked_by INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE SET NULL
 );
