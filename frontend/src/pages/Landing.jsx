@@ -106,6 +106,7 @@ function HeroVisual() {
 function Landing() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const [loginMenu, setLoginMenu] = useState(false);
 
   useEffect(() => {
     document.title = `${PRODUCT_NAME} — Logiciel de gestion de salle de sport avec contrôle d'accès QR Code`;
@@ -130,7 +131,27 @@ function Landing() {
             {navLinks.map(l => <a key={l.href} href={l.href} className="text-sm text-white/70 hover:text-white transition-colors">{l.label}</a>)}
           </div>
           <div className="hidden lg:flex items-center gap-3">
-            <Link to="/login" className="text-sm font-medium text-white/80 hover:text-white px-3 py-2">Connexion</Link>
+            <div className="relative">
+              <button onClick={() => setLoginMenu(!loginMenu)}
+                className="text-sm font-medium text-white/80 hover:text-white px-3 py-2 inline-flex items-center gap-1.5">
+                Connexion <ChevronDown className={`w-4 h-4 transition-transform ${loginMenu ? 'rotate-180' : ''}`} />
+              </button>
+              {loginMenu && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setLoginMenu(false)} />
+                  <div className="absolute right-0 top-full mt-1 z-50 w-56 rounded-xl bg-white border border-gray-200 shadow-xl py-1.5 overflow-hidden">
+                    <Link to="/login" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">
+                      <span className="font-semibold text-gray-900">Personnel</span>
+                      <span className="block text-xs text-gray-500">Admin, responsable, agent</span>
+                    </Link>
+                    <Link to="/login?type=member" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">
+                      <span className="font-semibold text-gray-900">Adhérent</span>
+                      <span className="block text-xs text-gray-500">Numéro de téléphone</span>
+                    </Link>
+                  </div>
+                </>
+              )}
+            </div>
             <DemoButton className="!px-4 !py-2 text-sm" />
           </div>
           <button className="lg:hidden text-white p-2" onClick={() => setMenuOpen(!menuOpen)} aria-label="Ouvrir le menu">
@@ -140,7 +161,8 @@ function Landing() {
         {menuOpen && (
           <div className="lg:hidden border-t border-white/10 bg-gray-950 px-5 py-4 space-y-1">
             {navLinks.map(l => <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)} className="block py-2 text-white/80">{l.label}</a>)}
-            <Link to="/login" className="block py-2 text-white/80">Connexion</Link>
+            <Link to="/login" className="block py-2 text-white/80">Connexion — Personnel</Link>
+            <Link to="/login?type=member" className="block py-2 text-white/80">Connexion — Adhérent</Link>
             <DemoButton className="w-full mt-2" />
           </div>
         )}

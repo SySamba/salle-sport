@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff, Shield, User } from 'lucide-react';
 
 function Login() {
+  const [searchParams] = useSearchParams();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [loginType, setLoginType] = useState('admin');
+  const [loginType, setLoginType] = useState(searchParams.get('type') === 'member' ? 'member' : 'admin');
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -40,7 +41,7 @@ function Login() {
               onClick={() => { setLoginType('admin'); setError(''); }}
               className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${loginType === 'admin' ? 'bg-white text-primary-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
             >
-              <Shield className="w-4 h-4" /> Admin
+              <Shield className="w-4 h-4" /> Personnel
             </button>
             <button
               type="button"
@@ -68,6 +69,11 @@ function Login() {
                 required
                 placeholder={loginType === 'member' ? '77 123 45 67' : 'admin'}
               />
+              <p className="mt-1.5 text-xs text-gray-400">
+                {loginType === 'member'
+                  ? 'Espace adhérent : votre numéro de téléphone et le mot de passe remis par la salle.'
+                  : 'Espace du personnel : administrateur, responsable ou agent d\'accueil.'}
+              </p>
             </div>
             <div>
               <label className="label">Mot de passe</label>
