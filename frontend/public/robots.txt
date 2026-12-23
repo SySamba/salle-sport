@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /$
+Disallow: /api/
+Disallow: /login
+Disallow: /verify/
+Disallow: /member-space
+Disallow: /gestion
+Disallow: /members/
+Disallow: /access
+Disallow: /attendance
+Disallow: /reports
+Disallow: /plans
+Disallow: /users
+Disallow: /journal
+
+Sitemap: https://salle-sport.sambasy.com/sitemap.xml

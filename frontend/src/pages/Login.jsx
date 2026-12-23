@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Dumbbell, Eye, EyeOff, Shield, User } from 'lucide-react';
 
@@ -103,8 +103,8 @@ function Login() {
             </button>
           </form>
 
-          <div className="mt-6 text-center text-xs text-gray-400">
-            {loginType === 'admin' ? 'Par défaut : admin / admin123' : 'Mot de passe = votre numéro de téléphone'}
+          <div className="mt-6 text-center">
+            <Link to="/" className="text-sm text-gray-500 hover:text-primary-700">← Retour à l'accueil</Link>
           </div>
         </div>
       </div>
