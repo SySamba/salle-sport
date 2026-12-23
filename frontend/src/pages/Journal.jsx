@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '../api/axios';
-import { ShieldCheck, ScanLine, Wallet, AlertTriangle, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
+import { ShieldCheck, ScanLine, Wallet, AlertTriangle, CheckCircle, XCircle, RefreshCw, Send } from 'lucide-react';
 import { formatPrice, formatReceipt } from '../utils/format';
 
 const todayStr = () => new Date().toISOString().split('T')[0];
@@ -14,6 +14,10 @@ function Journal() {
   const [cash, setCash] = useState({ byAgent: [], totals: { count: 0, total: 0 } });
   const [alerts, setAlerts] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [reportPeriod, setReportPeriod] = useState('daily');
+  const [reportStatus, setReportStatus] = useState(null);
+  const [reportMsg, setReportMsg] = useState('');
+  const [sending, setSending] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -37,6 +41,25 @@ function Journal() {
   }, [tab, startDate, endDate, statusFilter]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    api.get('/audit/report-status').then(r => setReportStatus(r.data)).catch(() => {});
+  }, []);
+
+  const sendReport = async () => {
+    setSending(true);
+    setReportMsg('');
+    try {
+      const res = await api.post('/audit/send-report', { period: reportPeriod });
+      const ch = res.data.channels;
+      const parts = [`WhatsApp : ${ch.whatsapp}`, `Email : ${ch.email}`];
+      setReportMsg(`${res.data.range.label} — ${parts.join(' · ')}`);
+    } catch {
+      setReportMsg("Échec de l'envoi du rapport");
+    } finally {
+      setSending(false);
+    }
+  };
 
   // Totaux par agent sur la période (pour comparer avec la caisse remise)
   const agentTotals = Object.values(cash.byAgent.reduce((acc, r) => {
@@ -65,8 +88,27 @@ function Journal() {
           </h1>
           <p className="text-gray-500">Qui a fait quoi : accès, encaissements et anomalies</p>
         </div>
-        <button onClick={load} className="btn-secondary gap-2"><RefreshCw className="w-4 h-4" /> Actualiser</button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <select className="input !w-auto" value={reportPeriod} onChange={e => setReportPeriod(e.target.value)}>
+            <option value="daily">Rapport du jour</option>
+            <option value="weekly">Hebdomadaire</option>
+            <option value="monthly">Mensuel</option>
+          </select>
+          <button onClick={sendReport} disabled={sending} className="btn-secondary gap-2 disabled:opacity-50" title="Envoie le rapport par WhatsApp / email au propriétaire">
+            <Send className="w-4 h-4" /> {sending ? 'Envoi...' : 'Envoyer'}
+          </button>
+          <button onClick={load} className="btn-secondary gap-2"><RefreshCw className="w-4 h-4" /> Actualiser</button>
+        </div>
       </div>
+
+      {reportMsg && (
+        <p className="text-sm rounded-lg bg-blue-50 text-blue-700 border border-blue-200 px-4 py-2">{reportMsg}</p>
+      )}
+      {reportStatus && !reportStatus.whatsapp && !reportStatus.email && (
+        <p className="text-sm rounded-lg bg-amber-50 text-amber-700 border border-amber-200 px-4 py-2">
+          Rapports automatiques : aucun canal configuré. Renseignez REPORT_WHATSAPP_NUMBER / CALLMEBOT_APIKEY ou les variables SMTP_* dans le fichier .env du serveur pour activer l'envoi quotidien à {reportStatus.hour}h (hebdo le lundi, mensuel le 1er).
+        </p>
+      )}
 
       <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit flex-wrap">
         {tabs.map(t => (

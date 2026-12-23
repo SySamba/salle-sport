@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../config/database');
 const { authenticate, authorize } = require('../middleware/auth');
+const { sendReport, reportStatus } = require('../services/reportService');
 
 // Contrôle propriétaire : journal des accès, caisse par agent, alertes.
 // Réservé à l'administrateur.
@@ -103,6 +104,23 @@ router.get('/alerts', async (req, res) => {
     );
 
     res.json({ underpaid, activeWithoutSub, receiptGaps: gaps, refusedToday: refusedToday.count });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+// GET /api/audit/report-status — canaux de rapport configurés
+router.get('/report-status', (req, res) => {
+  res.json(reportStatus());
+});
+
+// POST /api/audit/send-report { period } — envoie un rapport maintenant (test / envoi manuel)
+router.post('/send-report', async (req, res) => {
+  try {
+    const period = ['daily', 'weekly', 'monthly'].includes(req.body?.period) ? req.body.period : 'daily';
+    const result = await sendReport(period);
+    res.json(result);
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Erreur serveur' });

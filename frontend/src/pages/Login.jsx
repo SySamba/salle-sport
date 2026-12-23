@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Dumbbell, Eye, EyeOff, Shield, User } from 'lucide-react';
+import { Eye, EyeOff, Shield, User } from 'lucide-react';
 
 function Login() {
   const [username, setUsername] = useState('');
@@ -31,12 +31,7 @@ function Login() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-600 to-primary-800">
       <div className="w-full max-w-md p-8">
         <div className="bg-white rounded-2xl shadow-xl p-8">
-          <div className="flex justify-center mb-6">
-            <div className="w-16 h-16 bg-primary-600 rounded-2xl flex items-center justify-center">
-              <Dumbbell className="w-9 h-9 text-white" />
-            </div>
-          </div>
-          <h1 className="text-2xl font-bold text-center text-gray-900 mb-2">Salle de Sport</h1>
+          <h1 className="text-2xl font-bold text-center text-gray-900 mb-2">SalleSport <span className="text-primary-600">Pro</span></h1>
           <p className="text-center text-gray-500 mb-6">Connectez-vous à votre espace</p>
 
           <div className="flex gap-1 bg-gray-100 p-1 rounded-lg mb-6">

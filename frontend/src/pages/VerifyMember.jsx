@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Dumbbell, CheckCircle2, XCircle, ScanLine } from 'lucide-react';
+import { CheckCircle2, XCircle, ScanLine } from 'lucide-react';
 import { GYM_NAME } from '../config';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
@@ -38,14 +38,9 @@ function VerifyMember() {
     <div className="min-h-screen bg-gray-950 flex flex-col">
       {/* Header */}
       <header className="border-b border-white/10">
-        <div className="max-w-md mx-auto px-5 py-4 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center">
-            <Dumbbell className="w-5 h-5 text-gray-950" />
-          </div>
-          <div>
-            <p className="text-white font-bold text-sm tracking-wide">{GYM_NAME}</p>
-            <p className="text-white/50 text-[11px] uppercase tracking-widest">Contrôle d'accès</p>
-          </div>
+        <div className="max-w-md mx-auto px-5 py-4">
+          <p className="text-white font-bold text-sm tracking-wide">{GYM_NAME}</p>
+          <p className="text-white/50 text-[11px] uppercase tracking-widest">Contrôle d'accès</p>
         </div>
       </header>
 

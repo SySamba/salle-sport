@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Dumbbell, QrCode, ScanLine, Users, CreditCard, Wallet, BarChart3, ShieldCheck, Smartphone,
+  QrCode, ScanLine, Users, CreditCard, Wallet, BarChart3, ShieldCheck, Smartphone,
   CheckCircle2, XCircle, Clock, Bell, Receipt, Menu, X, ArrowRight, MessageCircle, Lock,
-  UserCheck, Calendar, ChevronDown, Zap, Eye,
+  UserCheck, Calendar, ChevronDown, Zap, Eye, Send,
 } from 'lucide-react';
 import { PRODUCT_NAME, DEMO_WHATSAPP_URL } from '../config';
 
@@ -16,6 +16,7 @@ const FEATURES = [
   { icon: BarChart3, title: 'Tableau de bord & rapports', text: 'Revenus du jour, du mois et de l’année, fréquentation, abonnements qui expirent : pilotez votre salle avec des chiffres.' },
   { icon: ShieldCheck, title: 'Contrôle propriétaire', text: 'Chaque action est tracée au nom de l’agent : encaissements par agent, journal des entrées et alertes d’anomalies.' },
   { icon: Smartphone, title: 'Espace membre', text: 'Chaque adhérent consulte son abonnement, ses présences et son QR Code depuis son téléphone.' },
+  { icon: Send, title: 'Rapports automatiques', text: 'Chaque matin, le propriétaire reçoit sur WhatsApp ou par email le résumé de la veille : entrées, caisse par agent et anomalies. Bilans hebdo et mensuel inclus.' },
 ];
 
 const STEPS = [
@@ -29,6 +30,7 @@ const OWNER_POINTS = [
   { icon: Wallet, text: 'Caisse par agent et par jour : comparez en un coup d’œil avec l’argent réellement remis.' },
   { icon: Bell, text: 'Alertes automatiques : abonnements non payés, membres activés sans abonnement, reçus manquants.' },
   { icon: Eye, text: 'Consultez tout à distance, en temps réel, depuis votre téléphone — même si vous n’êtes pas sur place.' },
+  { icon: Send, text: 'Résumé automatique chaque matin par WhatsApp ou email : entrées, encaissements par agent et anomalies, avec bilan hebdo et mensuel.' },
 ];
 
 const ROLES = [
@@ -67,35 +69,34 @@ function SectionTitle({ eyebrow, title, text, dark = false }) {
   );
 }
 
-// Aperçu visuel : écran de vérification + carte membre
+// Aperçu visuel : capture réelle du tableau de bord dans un cadre navigateur
 function HeroVisual() {
   return (
-    <div className="relative mx-auto w-full max-w-md">
+    <div className="relative mx-auto w-full max-w-xl">
       <div className="absolute -inset-6 bg-gradient-to-tr from-orange-500/20 to-amber-400/10 blur-3xl rounded-full" />
-      <div className="relative rounded-3xl overflow-hidden bg-gray-900 border border-white/10 shadow-2xl">
-        <div className="bg-gradient-to-br from-green-500 to-emerald-700 px-6 py-7 text-center">
-          <CheckCircle2 className="w-14 h-14 text-white mx-auto mb-2" strokeWidth={1.5} />
-          <p className="text-2xl font-extrabold text-white tracking-tight">ACCÈS AUTORISÉ</p>
-          <p className="text-white/70 text-sm mt-1">Aujourd'hui · 18:42</p>
+      <div className="relative rounded-2xl overflow-hidden bg-white shadow-2xl border border-white/10">
+        <div className="flex items-center gap-2 bg-gray-100 px-4 py-2.5 border-b border-gray-200">
+          <span className="flex gap-1.5">
+            <span className="w-3 h-3 rounded-full bg-red-400" />
+            <span className="w-3 h-3 rounded-full bg-amber-400" />
+            <span className="w-3 h-3 rounded-full bg-emerald-400" />
+          </span>
+          <span className="flex-1 text-center text-[11px] text-gray-500 bg-white rounded-md py-1 px-3 truncate border border-gray-200">
+            salle-sport.sambasy.com
+          </span>
         </div>
-        <div className="p-6 flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center text-xl font-bold">AD</div>
-          <div className="flex-1">
-            <p className="text-white font-bold text-lg">Awa Diop</p>
-            <p className="text-white/50 font-mono text-xs">M2048311</p>
-          </div>
-          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300">Mensuel</span>
-        </div>
-        <div className="px-6 pb-6 grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-xl bg-white/5 p-3"><p className="text-white/40 text-xs">Expire le</p><p className="text-white font-semibold">28/02</p></div>
-          <div className="rounded-xl bg-white/5 p-3"><p className="text-white/40 text-xs">Présence</p><p className="text-emerald-300 font-semibold">Enregistrée</p></div>
-        </div>
+        <img
+          src="/screens/dashboard.png"
+          alt="Tableau de bord de l'application : statistiques, revenus mensuels et derniers paiements"
+          className="w-full block"
+          loading="eager"
+        />
       </div>
-      <div className="absolute -bottom-8 -left-6 sm:-left-12 hidden sm:flex items-center gap-3 rounded-2xl bg-white shadow-2xl px-4 py-3 border border-gray-100">
-        <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center"><XCircle className="w-6 h-6 text-red-600" /></div>
+      <div className="absolute -bottom-8 -left-4 sm:-left-10 hidden sm:flex items-center gap-3 rounded-2xl bg-gray-900 shadow-2xl px-4 py-3 border border-white/10">
+        <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center"><CheckCircle2 className="w-6 h-6 text-emerald-400" /></div>
         <div>
-          <p className="text-sm font-bold text-gray-900">Accès refusé</p>
-          <p className="text-xs text-gray-500">Abonnement expiré</p>
+          <p className="text-sm font-bold text-white">Accès autorisé</p>
+          <p className="text-xs text-white/50">Scan QR Code · instantané</p>
         </div>
       </div>
     </div>
@@ -122,11 +123,8 @@ function Landing() {
       {/* Navigation */}
       <header className="fixed top-0 inset-x-0 z-50 bg-gray-950/85 backdrop-blur border-b border-white/10">
         <nav className="max-w-7xl mx-auto px-5 h-16 flex items-center justify-between" aria-label="Navigation principale">
-          <a href="#accueil" className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center">
-              <Dumbbell className="w-5 h-5 text-gray-950" />
-            </span>
-            <span className="text-white font-extrabold tracking-wide">{PRODUCT_NAME}</span>
+          <a href="#accueil" className="flex items-center">
+            <span className="text-white font-extrabold tracking-wide text-lg">SalleSport <span className="bg-gradient-to-r from-amber-300 to-orange-500 bg-clip-text text-transparent">Pro</span></span>
           </a>
           <div className="hidden lg:flex items-center gap-8">
             {navLinks.map(l => <a key={l.href} href={l.href} className="text-sm text-white/70 hover:text-white transition-colors">{l.label}</a>)}
@@ -207,7 +205,7 @@ function Landing() {
           <div className="max-w-7xl mx-auto px-5">
             <SectionTitle eyebrow="Fonctionnalités" title="Tout ce dont votre salle a besoin, au même endroit"
               text="Une plateforme complète, pensée pour le quotidien des salles de sport et des centres de fitness." />
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {FEATURES.map(f => (
                 <article key={f.title} className="group rounded-2xl border border-gray-200 p-6 hover:border-orange-300 hover:shadow-xl hover:shadow-orange-500/5 transition-all">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center mb-5 shadow-lg shadow-orange-500/20">
@@ -364,10 +362,7 @@ function Landing() {
 
       <footer className="bg-gray-950 border-t border-white/10 py-10">
         <div className="max-w-7xl mx-auto px-5 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center"><Dumbbell className="w-4 h-4 text-gray-950" /></span>
-            <span className="text-white font-bold">{PRODUCT_NAME}</span>
-          </div>
+          <span className="text-white font-extrabold tracking-wide">SalleSport <span className="bg-gradient-to-r from-amber-300 to-orange-500 bg-clip-text text-transparent">Pro</span></span>
           <p className="text-white/40 text-sm text-center">Logiciel de gestion de salle de sport · Contrôle d'accès QR Code</p>
           <p className="text-white/40 text-sm">© {new Date().getFullYear()} {PRODUCT_NAME}</p>
         </div>

@@ -31,6 +31,18 @@ const migrations = [
   { name: 'subscriptions.created_by', sql: 'ALTER TABLE subscriptions ADD COLUMN created_by INT NULL' },
   { name: 'members.created_by', sql: 'ALTER TABLE members ADD COLUMN created_by INT NULL' },
   { name: 'access_logs.checked_by', sql: 'ALTER TABLE access_logs ADD COLUMN checked_by INT NULL' },
+  {
+    // Anti-doublon des rapports automatiques (WhatsApp / email) envoyés au propriétaire.
+    name: 'report_sends table',
+    sql: `CREATE TABLE IF NOT EXISTS report_sends (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      period_type VARCHAR(20) NOT NULL,
+      period_key VARCHAR(50) NOT NULL,
+      channels TEXT,
+      sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY uq_report (period_type, period_key)
+    )`,
+  },
 ];
 
 async function migrate() {

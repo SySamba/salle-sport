@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { toPng } from 'html-to-image';
-import { Download, MessageCircle, X, Dumbbell, Zap } from 'lucide-react';
+import { Download, MessageCircle, X, Zap } from 'lucide-react';
 import { memberQrValue } from '../utils/qr';
 import { GYM_NAME } from '../config';
 
@@ -97,7 +97,7 @@ function MemberCard({ member, onClose }) {
             {/* Decorative glow + watermark */}
             <div className="absolute -top-14 -right-14 w-40 h-40 rounded-full" style={{ background: 'radial-gradient(circle, rgba(249,115,22,0.22) 0%, rgba(249,115,22,0) 70%)' }} />
             <div className="absolute -bottom-6 -left-6 w-32 h-32 rounded-full" style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.10) 0%, rgba(251,191,36,0) 70%)' }} />
-            <Dumbbell className="absolute -bottom-4 -right-3 w-28 h-28 text-white/[0.05] -rotate-12" strokeWidth={1.5} />
+            <p className="absolute -bottom-7 -right-1 font-extrabold text-white/[0.05] select-none" style={{ fontSize: '110px', lineHeight: 1 }}>{GYM_NAME?.trim()?.[0] || 'S'}</p>
 
             {/* Content */}
             <div className="relative z-10 p-4 h-full flex flex-col">
@@ -105,7 +105,7 @@ function MemberCard({ member, onClose }) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg mr-2.5">
-                    <Dumbbell className="w-5 h-5 text-gray-950" />
+                    <span className="text-gray-950 font-extrabold text-base leading-none">{GYM_NAME?.trim()?.[0] || 'S'}</span>
                   </div>
                   <div>
                     <p className="text-white font-extrabold text-[13px] leading-tight tracking-widest">{GYM_NAME}</p>
