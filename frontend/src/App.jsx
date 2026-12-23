@@ -15,6 +15,8 @@ import MemberSpace from './pages/MemberSpace';
 import VerifyMember from './pages/VerifyMember';
 import Journal from './pages/Journal';
 import Landing from './pages/Landing';
+import Blog from './pages/Blog';
+import BlogArticle from './pages/BlogArticle';
 import NotFound from './pages/NotFound';
 
 function ProtectedRoute({ children, adminOnly, memberOnly, allowedRoles }) {
@@ -42,6 +44,8 @@ function AppRoutes() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/verify/:token" element={<VerifyMember />} />
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:slug" element={<BlogArticle />} />
       <Route path="/member-space" element={<ProtectedRoute memberOnly><MemberSpace /></ProtectedRoute>} />
       <Route path="/" element={<RootGate />}>
         <Route index element={<Dashboard />} />

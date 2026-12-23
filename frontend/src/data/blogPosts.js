@@ -1,0 +1,82 @@
+// Articles du blog — chaque article cible des requêtes de recherche précises.
+// Contenu éditorial rédigé pour les gérants de salles de sport au Sénégal.
+
+export const blogPosts = [
+  {
+    slug: 'gerer-salle-de-sport-senegal',
+    title: 'Comment bien gérer une salle de sport au Sénégal en 2026',
+    description: "Cahier, Excel ou logiciel de gestion de salle de sport ? Guide pratique pour les gérants au Sénégal : adhérents, abonnements, paiements et contrôle d'accès.",
+    date: '2026-12-20',
+    category: 'Gestion',
+    readTime: '6 min',
+    content: [
+      { type: 'p', text: "Ouvrir une salle de sport à Dakar, Thiès ou Mbour n'a jamais été aussi porteur : la demande pour le fitness explose. Mais entre les inscriptions, les abonnements qui expirent sans prévenir, les paiements en espèces difficiles à suivre et les cartes prêtées entre amis, la gestion quotidienne devient vite un casse-tête. Voici les bonnes pratiques pour gérer votre salle de sport efficacement — et les erreurs à éviter." },
+      { type: 'h2', text: 'Les 3 erreurs qui coûtent cher aux salles de sport' },
+      { type: 'ul', items: [
+        "Le cahier ou le classeur Excel : impossible à contrôler à l'entrée, aucune alerte d'expiration, aucune traçabilité des encaissements.",
+        "Le contrôle d'accès à la mémoire de l'agent : un membre dont l'abonnement a expiré il y a deux mois continue de s'entraîner gratuitement.",
+        "Les encaissements sans reçu : impossible de rapprocher l'argent remis par l'agent avec les inscriptions réelles.",
+      ]},
+      { type: 'h2', text: 'Centraliser les fiches adhérents' },
+      { type: 'p', text: "Chaque adhérent doit avoir une fiche unique : nom, téléphone, photo, historique des abonnements et des paiements. Avec un logiciel de gestion de salle de sport, cette fiche est créée en quelques secondes à l'inscription et reste consultable depuis n'importe quel téléphone. La photo sur la fiche est indispensable : c'est elle qui permet à l'agent de vérifier que la personne qui se présente est bien le titulaire de la carte." },
+      { type: 'h2', text: 'Automatiser le suivi des abonnements' },
+      { type: 'p', text: "Un abonnement mensuel qui expire ne doit jamais dépendre de la mémoire de l'agent. Le système doit désactiver automatiquement le membre à la date de fin et afficher un refus clair au prochain scan. C'est ce mécanisme — abonnement expiré = accès refusé — qui protège vos revenus : tout client qui paie en main propre réclame immédiatement son abonnement, ce qui rend la fraude visible au lieu de la cacher." },
+      { type: 'h2', text: 'Tracer chaque paiement' },
+      { type: 'p', text: "Chaque encaissement doit être enregistré au nom de l'agent qui l'a effectué, avec un reçu numéroté. En fin de journée, vous comparez le total affiché par agent avec l'argent réellement remis. Sans cette traçabilité, un écart de caisse ne peut être attribué à personne — et il se répète." },
+      { type: 'h2', text: 'Le contrôle à distance' },
+      { type: 'p', text: "Beaucoup de propriétaires au Sénégal ne vivent pas à côté de leur salle. Avec une plateforme en ligne, vous consultez depuis votre téléphone les entrées du jour, les encaissements par agent et les anomalies détectées, où que vous soyez. Certains logiciels, comme SalleSport Pro, envoient même un résumé automatique chaque matin par WhatsApp : entrées, caisse par agent et alertes, sans avoir à ouvrir l'application." },
+      { type: 'h2', text: 'Par où commencer ?' },
+      { type: 'p', text: "La migration est plus simple qu'il n'y paraît : vous inscrivez vos adhérents actifs, vous imprimez ou envoyez leur carte QR Code par WhatsApp, et le contrôle d'accès est opérationnel dès le premier jour. Aucun matériel à acheter : la caméra d'un smartphone suffit pour scanner les cartes à l'entrée." },
+    ],
+  },
+  {
+    slug: 'controle-acces-qr-code-salle-de-sport',
+    title: "Contrôle d'accès par QR Code : pourquoi votre salle de sport en a besoin",
+    description: "Le prêt de cartes et les entrées non payées coûtent cher aux salles de sport. Découvrez comment le contrôle d'accès par QR Code sécurise vos revenus, sans matériel coûteux.",
+    date: '2026-12-20',
+    category: 'Contrôle d\u2019accès',
+    readTime: '5 min',
+    content: [
+      { type: 'p', text: "Dans beaucoup de salles de sport, l'entrée repose sur la bonne mémoire de l'agent d'accueil. Résultat : des membres dont l'abonnement a expiré continuent de s'entraîner, des cartes circulent entre amis, et des visiteurs paient leur séance en espèces sans que rien ne soit enregistré. Le contrôle d'accès par QR Code règle ces trois problèmes d'un coup — et il ne coûte rien en matériel." },
+      { type: 'h2', text: 'Comment ça fonctionne' },
+      { type: 'ul', items: [
+        "Chaque adhérent reçoit une carte membre avec un QR Code unique, téléchargeable ou envoyée par WhatsApp.",
+        "À l'entrée, l'agent scanne la carte avec la caméra d'un simple téléphone.",
+        "Le système affiche immédiatement ACCÈS AUTORISÉ en vert ou ACCÈS REFUSÉ en rouge, avec la photo du membre et la fin de son abonnement.",
+        "Chaque passage est enregistré automatiquement : date, heure, membre, verdict, agent.",
+      ]},
+      { type: 'h2', text: 'La décision ne dépend plus de l\u2019agent' },
+      { type: 'p', text: "C'est le point clé : le verdict est calculé par le système à partir de l'abonnement réel du membre, pas par l'agent. Si un membre est refusé alors qu'il a payé, il se présente immédiatement à l'accueil — l'erreur ou la fraude devient visible au lieu de rester cachée. L'agent garde bien sûr la possibilité de chercher un membre par son numéro de téléphone quand la carte n'est pas disponible." },
+      { type: 'h2', text: 'La photo contre le prêt de cartes' },
+      { type: 'p', text: "Un QR Code peut être photocopié ou transféré. C'est pourquoi la photo du membre s'affiche en grand à chaque scan : l'agent vérifie en une seconde que la personne présente est bien le titulaire. C'est la méthode la plus simple et la plus fiable pour bloquer le partage de cartes, sans investir dans de la biométrie." },
+      { type: 'h2', text: 'Un journal d\u2019accès exploitable' },
+      { type: 'p', text: "Chaque passage est horodaté et rattaché à l'agent qui a scanné. Le journal des accès vous indique les heures de pointe, les membres réguliers, les refus anormaux — et surtout, il permet de comparer le nombre de personnes présentes dans la salle avec le nombre de passages enregistrés. Un écart répété est un signal d'alerte immédiat." },
+      { type: 'h2', text: 'Combien ça coûte ?' },
+      { type: 'p', text: "Contrairement aux tourniquets ou badges RFID, le contrôle d'accès par QR Code n'exige aucun matériel dédié : la caméra du téléphone de l'agent suffit, et les cartes sont numériques ou imprimables. C'est la solution la plus accessible pour les salles de sport au Sénégal et en Afrique de l'Ouest, où chaque investissement compte." },
+    ],
+  },
+  {
+    slug: 'gerer-salle-sport-a-distance',
+    title: 'Gérer sa salle de sport à distance : les 4 contrôles indispensables',
+    description: "Vous n'êtes pas sur place ? Voici comment contrôler les entrées, les encaissements et vos agents à distance : journal des accès, caisse par agent, alertes et rapports WhatsApp.",
+    date: '2026-12-20',
+    category: 'Pilotage',
+    readTime: '5 min',
+    content: [
+      { type: 'p', text: "Beaucoup de propriétaires de salles de sport ne sont pas sur place tous les jours — d'autres activités, une autre ville, un autre emploi du temps. La question est alors simple : comment être sûr que l'argent encaissé est bien l'argent reçu, et que seuls les membres à jour entrent ? Voici les 4 contrôles qui changent tout." },
+      { type: 'h2', text: '1. La traçabilité de chaque action' },
+      { type: 'p', text: "Le premier réflexe : chaque opération doit porter un nom. Qui a encaissé ce paiement ? Qui a créé cet abonnement ? Qui a laissé entrer cette personne ? Quand chaque paiement, abonnement et scan est enregistré au nom de l'agent connecté, les écarts de caisse deviennent attribuables — et donc rares. Exigez aussi un compte distinct par agent : un compte partagé rend toute traçabilité inutile." },
+      { type: 'h2', text: '2. La caisse par agent, chaque jour' },
+      { type: 'p', text: "En fin de journée, comparez le montant encaissé par chaque agent (affiché dans le logiciel) avec l'argent qu'il vous remet. Pour supprimer le risque à la source, privilégiez le paiement par Wave ou Orange Money directement sur votre numéro : l'agent enregistre le paiement dans le logiciel mais ne touche jamais les espèces." },
+      { type: 'h2', text: '3. Les alertes automatiques' },
+      { type: 'p', text: "Les fraudes classiques sont connues : un abonnement « gratuit » créé pour un ami, un membre activé manuellement sans abonnement, un reçu qui disparaît. Un bon logiciel de gestion de salle de sport les détecte automatiquement : abonnements actifs non payés ou sous-payés, membres activés sans abonnement valide, numéros de reçus manquants. Vous n'avez plus à fouiller : les anomalies remontent d'elles-mêmes." },
+      { type: 'h2', text: '4. Le résumé automatique chaque matin' },
+      { type: 'p', text: "Le contrôle qui ne coûte aucune discipline : un message WhatsApp ou un email reçu chaque matin avec le bilan de la veille — entrées autorisées et refusées, total encaissé, répartition par agent, anomalies. En dix secondes, vous savez si la journée d'hier était normale. SalleSport Pro propose ce résumé quotidien, complété d'un bilan hebdomadaire le lundi et mensuel le 1er." },
+      { type: 'h2', text: 'Le complément physique : compter les entrées' },
+      { type: 'p', text: "La seule fraude qu'aucun logiciel ne voit : la personne qui entre sans être scannée. La parade la plus simple est une caméra avec comptage de personnes face à l'entrée. Le soir, vous comparez son total avec le nombre d'entrées autorisées du journal. Un écart répété de plus de 2 ou 3 passages justifie de regarder la vidéo du jour." },
+      { type: 'p', text: "Avec ces quatre contrôles en place, votre présence physique devient un bonus, pas une nécessité. C'est exactement ce qu'une plateforme de gestion de salle de sport en ligne permet — accessible depuis votre téléphone, où que vous soyez." },
+    ],
+  },
+];
+
+export const getPost = (slug) => blogPosts.find((p) => p.slug === slug);

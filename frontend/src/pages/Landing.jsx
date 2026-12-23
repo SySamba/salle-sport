@@ -118,6 +118,7 @@ function Landing() {
     { href: '#proprietaire', label: 'Contrôle propriétaire' },
     { href: '#faq', label: 'FAQ' },
   ];
+  const blogLink = { to: '/blog', label: 'Blog' };
 
   return (
     <div className="bg-white text-gray-900 scroll-smooth">
@@ -129,6 +130,7 @@ function Landing() {
           </a>
           <div className="hidden lg:flex items-center gap-8">
             {navLinks.map(l => <a key={l.href} href={l.href} className="text-sm text-white/70 hover:text-white transition-colors">{l.label}</a>)}
+            <Link to={blogLink.to} className="text-sm text-white/70 hover:text-white transition-colors">{blogLink.label}</Link>
           </div>
           <div className="hidden lg:flex items-center gap-3">
             <div className="relative">
@@ -161,6 +163,7 @@ function Landing() {
         {menuOpen && (
           <div className="lg:hidden border-t border-white/10 bg-gray-950 px-5 py-4 space-y-1">
             {navLinks.map(l => <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)} className="block py-2 text-white/80">{l.label}</a>)}
+            <Link to={blogLink.to} onClick={() => setMenuOpen(false)} className="block py-2 text-white/80">{blogLink.label}</Link>
             <Link to="/login" className="block py-2 text-white/80">Connexion — Personnel</Link>
             <Link to="/login?type=member" className="block py-2 text-white/80">Connexion — Adhérent</Link>
             <DemoButton className="w-full mt-2" />
@@ -385,7 +388,7 @@ function Landing() {
       <footer className="bg-gray-950 border-t border-white/10 py-10">
         <div className="max-w-7xl mx-auto px-5 flex flex-col md:flex-row items-center justify-between gap-4">
           <span className="text-white font-extrabold tracking-wide">SalleSport <span className="bg-gradient-to-r from-amber-300 to-orange-500 bg-clip-text text-transparent">Pro</span></span>
-          <p className="text-white/40 text-sm text-center">Logiciel de gestion de salle de sport · Contrôle d'accès QR Code</p>
+          <p className="text-white/40 text-sm text-center">Logiciel de gestion de salle de sport au Sénégal · Contrôle d'accès QR Code · <Link to="/blog" className="hover:text-white/70 underline underline-offset-2">Blog</Link></p>
           <p className="text-white/40 text-sm">© {new Date().getFullYear()} {PRODUCT_NAME}</p>
         </div>
       </footer>
